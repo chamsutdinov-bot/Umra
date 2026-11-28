@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Умра по шагам</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -23,7 +23,7 @@
 --goldbg:light-dark(#f6eedb,#2a2416);--kaaba:light-dark(#151515,#050505);--ok:light-dark(#1f7a4a,#5fc58f);--okbg:light-dark(#e6f4ec,#13281c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip;
 padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -213,7 +213,9 @@ document.addEventListener("keydown",e=>{if($("view").classList.contains("hide")&
 function fromHash(){const m=location.hash.match(/^#step-(\d+)$/);if(m)show(+m[1]-1,true);else if(wide())show(cur,true);else home()}
 window.addEventListener("hashchange",fromHash);
 cur=store.get("cur",0);applyAz();fromHash();
-const VER="5";
+["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+let lastT=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lastT<350)e.preventDefault();lastT=n},{passive:false});
+const VER="6";
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host)){
  let reg=null;navigator.serviceWorker.register("sw.js").then(r=>reg=r).catch(()=>{});
  const check=()=>{if(!navigator.onLine)return;try{reg&&reg.update()}catch(e){}

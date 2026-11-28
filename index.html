@@ -80,7 +80,11 @@ background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10p
  .wrap .list.hide,.wrap .view.hide{display:block!important}
 }
 @media(prefers-reduced-motion:no-preference){.ringp{transition:stroke-dashoffset .5s ease}}
+.bar button{white-space:nowrap;padding:0 6px}
 </style>
+<script>/* узкие экраны (закрытый складной телефон, маленькие модели): весь интерфейс пропорционально уменьшается, раскладка как на обычном iPhone */
+(function(){var d=document.documentElement;function f(){var w=Math.min(screen.width||9999,innerWidth||9999,d.clientWidth||9999);d.style.zoom=w<375?(w/375).toFixed(3):""}f();addEventListener("resize",f);addEventListener("orientationchange",function(){setTimeout(f,200)})})();
+</script>
 </head>
 <body>
 <header class="top">
@@ -214,7 +218,7 @@ window.addEventListener("hashchange",fromHash);
 cur=store.get("cur",0);applyAz();fromHash();
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 let lastT=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lastT<350)e.preventDefault();lastT=n},{passive:false});
-const VER="9";
+const VER="10";
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host)){
  let reg=null;navigator.serviceWorker.register("sw.js").then(r=>reg=r).catch(()=>{});
  const check=()=>{if(!navigator.onLine)return;try{reg&&reg.update()}catch(e){}

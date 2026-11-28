@@ -214,7 +214,7 @@ window.addEventListener("hashchange",fromHash);
 cur=store.get("cur",0);applyAz();fromHash();
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 let lastT=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lastT<350)e.preventDefault();lastT=n},{passive:false});
-const VER="8";
+const VER="9";
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host)){
  let reg=null;navigator.serviceWorker.register("sw.js").then(r=>reg=r).catch(()=>{});
  const check=()=>{if(!navigator.onLine)return;try{reg&&reg.update()}catch(e){}
@@ -225,18 +225,27 @@ if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude\.ai|claud
 }
 }
 </script>
-<script>/* ===== Окно «Как установить на экран Домой» — только в браузере, пока приложение не установлено ===== */
-(function(){try{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;if(/claude\.ai|claudeusercontent/.test(location.host))return;if(localStorage.getItem('umra_ins'))return}catch(e){}
+<script>/* ===== Окно «Как установить на экран Домой» — само выбирает iPhone или Android; не показывается в установленном приложении ===== */
+(function(){var DP=null,AND=/Android/i.test(navigator.userAgent);
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();DP=e});
+try{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;if(/claude\.ai|claudeusercontent/.test(location.host))return;if(localStorage.getItem('umra_ins'))return}catch(e){}
 var st=document.createElement('style');st.textContent="#uIns{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(6,8,12,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}#uIns[hidden]{display:none}"+
 "#uIns .ib{width:min(340px,100%);padding:22px 18px 16px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.28);box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);color:#fff;text-align:center}"+
 "#uIns h3{margin:0 0 6px;font-size:19px;font-weight:700}#uIns p{margin:0 0 14px;font-size:14px;color:rgba(255,255,255,.8)}"+
 "#uIns ol{list-style:none;margin:0 0 16px;padding:0;text-align:left;display:grid;gap:8px}#uIns li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);font-size:15px;line-height:1.3}"+
 "#uIns li b.n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:linear-gradient(135deg,#e8c46e,#9a7420);color:#1a1405}#uIns li svg{flex:none;width:20px;height:20px;margin-left:auto;opacity:.9}"+
-"#uIns .ok{width:100%;min-height:48px;border:0;border-radius:15px;font-weight:700;font-size:17px;color:#1a1405;background:linear-gradient(135deg,#e8c46e,#9a7420);box-shadow:0 6px 18px rgba(154,116,32,.45)}#uIns .ok:active{transform:scale(.98)}";document.head.appendChild(st);
-var SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',DN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',PL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>';
+"#uIns .ok{width:100%;min-height:48px;border:0;border-radius:15px;font-weight:700;font-size:17px;color:#1a1405;background:linear-gradient(135deg,#e8c46e,#9a7420);box-shadow:0 6px 18px rgba(154,116,32,.45)}#uIns .ok:active{transform:scale(.98)}"+
+"#uIns .later{margin-top:8px;width:100%;min-height:40px;border:0;background:none;color:rgba(255,255,255,.8);font-size:15px}";document.head.appendChild(st);
+var SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>',DN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',PL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>',DOTS='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
 var d=document.createElement('div');d.id='uIns';
-d.innerHTML='<div class="ib"><h3>Как установить приложение</h3><p>Для установки приложения достаточно:</p><ol><li><b class="n">1</b>Нажать «Поделиться»'+SH+'</li><li><b class="n">2</b>Прокрутить вниз'+DN+'</li><li><b class="n">3</b>Нажать «На экран „Домой“»'+PL+'</li></ol><button type="button" class="ok">Ок</button></div>';
-document.body.appendChild(d);d.querySelector('.ok').onclick=function(){d.hidden=true;try{localStorage.setItem('umra_ins','1')}catch(e){}};
+d.innerHTML=AND?'<div class="ib"><h3>Как установить приложение</h3><p>Нажмите «Установить» — или вручную:</p><ol><li><b class="n">1</b>Нажать меню ⋮ вверху справа'+DOTS+'</li><li><b class="n">2</b>Выбрать «Установить приложение»'+PL+'</li></ol><button type="button" class="ok">Установить</button><button type="button" class="later">Позже</button></div>'
+:'<div class="ib"><h3>Как установить приложение</h3><p>Для установки приложения достаточно:</p><ol><li><b class="n">1</b>Нажать «Поделиться»'+SH+'</li><li><b class="n">2</b>Прокрутить вниз'+DN+'</li><li><b class="n">3</b>Нажать «На экран „Домой“»'+PL+'</li></ol><button type="button" class="ok">Ок</button></div>';
+function close(){d.hidden=true;try{localStorage.setItem('umra_ins','1')}catch(e){}}
+function add(){document.body.appendChild(d);
+ d.querySelector('.ok').onclick=function(){if(AND&&DP){var p=DP;DP=null;p.prompt();(p.userChoice||Promise.resolve()).then(close,close)}else close()};
+ var l=d.querySelector('.later');if(l)l.onclick=function(){d.hidden=true}}
+window.addEventListener('appinstalled',close);
+if(document.body)add();else document.addEventListener('DOMContentLoaded',add);
 })();</script>
 
 </body>

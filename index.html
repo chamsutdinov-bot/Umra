@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Умра">
 <meta name="theme-color" content="#fbfaf7">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
 <style>
 /* VOICE: спокойный, бережный, как карманный путеводитель паломника
    IDEA: маленькая книжка-дуа, которую держат в руке во время обрядов
@@ -220,7 +220,7 @@ document.addEventListener("keydown",e=>{if($("view").classList.contains("hide")&
 function fromHash(){const m=location.hash.match(/^#step-(\d+)$/);if(m)show(+m[1]-1,true);else if(wide())show(cur,true);else home()}
 window.addEventListener("hashchange",fromHash);
 cur=store.get("cur",0);applyAz();fromHash();
-const VER="2";
+const VER="3";
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host)){
  let reg=null;navigator.serviceWorker.register("sw.js").then(r=>reg=r).catch(()=>{});
  const check=()=>{if(!navigator.onLine)return;try{reg&&reg.update()}catch(e){}

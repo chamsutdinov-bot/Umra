@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Умра по шагам</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Умра">
+<meta name="theme-color" content="#fbfaf7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/* VOICE: спокойный, бережный, как карманный путеводитель паломника
+   IDEA: маленькая книжка-дуа, которую держат в руке во время обрядов
+   PICTURE: Кааба с кольцом тавафа — кольцо заполняется по мере шагов
+   COLOUR and TYPE: белый мрамор, чёрный кисвы, золото; только системные шрифты — работает без интернета
+   LAYOUT: телефон — список → шаг; раскрытый/широкий экран — список слева, шаг справа */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf7,#0c0c0d);--card:light-dark(#ffffff,#161618);--ink:light-dark(#141414,#f2efe8);
+--mute:light-dark(#5f5b53,#a9a399);--line:light-dark(#e7e2d8,#2a2926);--gold:light-dark(#9a7420,#d8b25a);
+--goldbg:light-dark(#f6eedb,#2a2416);--kaaba:light-dark(#151515,#050505);--ok:light-dark(#1f7a4a,#5fc58f);--okbg:light-dark(#e6f4ec,#13281c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);border-bottom:1px solid var(--line)}
+.top svg{width:52px;height:52px;flex:none}
+.top h1{font-size:22px;line-height:1.1;margin:0 0 2px}
+.top>div{flex:1}.top p{margin:0;color:var(--mute);font-size:13px}
+.tools{display:flex;gap:6px;flex:none}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:36px;padding:4px 12px;font-size:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:0 auto}
+.list{padding:4px max(4vw,12px) 20px}
+.list ol{list-style:none;margin:0;padding:0}
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);
+border-radius:12px;padding:8px 12px;margin:6px 0;min-height:52px}
+.item .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:15px;background:var(--goldbg);color:var(--gold)}
+.item.done .n{background:var(--okbg);color:var(--ok)}
+.item b{display:block;font-weight:600;font-size:15px;line-height:1.25}
+.item small{color:var(--mute);font-size:13px}
+.item.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.reset{margin-top:10px}
+.view{padding:2px max(4vw,14px) 96px}
+.view h2{font-size:clamp(22px,6vw,30px);line-height:1.1;margin:4px 0 6px;text-wrap:balance}
+.kicker{color:var(--gold);font-weight:600;font-size:14px}
+.lead{color:var(--mute);margin:0 0 10px;font-size:15px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:15px}
+.box h3{margin:0 0 4px;font-size:16px}
+.box ul{margin:0;padding-inline-start:20px}.box li{margin:4px 0}
+.say{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
+.say .hd{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 14px;background:var(--goldbg);color:var(--gold);font-weight:600;font-size:13px}
+.say .hd span:last-child{font-weight:500;white-space:nowrap}
+.ar{font-family:"Geeza Pro","Noto Naskh Arabic","Amiri","Times New Roman",serif;direction:rtl;text-align:right;font-size:calc(26px*var(--az,1));line-height:1.9;padding:8px 14px 2px;margin:0}
+.tr{padding:2px 14px;margin:0;font-weight:500;font-size:16px}
+.mn{padding:4px 14px 10px;margin:0;color:var(--mute);font-size:14px}
+.note{border-inline-start:3px solid var(--gold);padding:8px 12px;margin:10px 0;background:var(--goldbg);border-radius:0 12px 12px 0;font-size:14px}
+.counter{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+.counter svg{width:150px;height:150px}
+.counter .big{min-height:56px;width:100%;max-width:340px;border:0;border-radius:14px;background:var(--kaaba);color:#f2efe8;font-weight:600;font-size:18px}
+.counter .row{display:flex;gap:8px}
+.counter .msg{font-size:15px;color:var(--mute);text-align:center}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:8px max(4vw,12px) calc(8px + env(safe-area-inset-bottom));
+background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:5}
+.bar button{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.bar .done{background:var(--gold);color:#fff;border-color:var(--gold)}
+.bar .done.is{background:var(--ok);border-color:var(--ok)}
+.back{display:inline-flex;align-items:center;min-height:44px;border:0;background:none;color:var(--gold);font-weight:600;padding:0}
+.hide{display:none!important}
+@media(min-width:760px){
+ .wrap{grid-template-columns:minmax(260px,340px) minmax(0,1fr)}
+ .list{border-inline-end:1px solid var(--line);position:sticky;top:0;max-height:100vh;overflow-y:auto}
+ .view{padding-top:12px}.back{display:none}
+ .bar{position:sticky;margin-top:24px;border:1px solid var(--line);border-radius:16px}
+ .wrap .list.hide,.wrap .view.hide{display:block!important}
+}
+@media(prefers-reduced-motion:no-preference){.ringp{transition:stroke-dashoffset .5s ease}}
+</style>
+</head>
+<body>
+<header class="top">
+ <svg viewBox="0 0 100 100" aria-hidden="true">
+  <circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="6"/>
+  <circle id="ring" class="ringp" cx="50" cy="50" r="44" fill="none" stroke="var(--gold)" stroke-width="6" stroke-linecap="round" transform="rotate(-90 50 50)" stroke-dasharray="276.5" stroke-dashoffset="276.5"/>
+  <path d="M30 40 L50 33 L70 40 L70 70 L50 77 L30 70 Z" fill="var(--kaaba)"/>
+  <path d="M50 33 L70 40 L70 70 L50 77 Z" fill="#000" opacity=".35"/>
+  <path d="M30 46 L50 39.5 L70 46 L70 50 L50 43.5 L30 50 Z" fill="#d8b25a"/>
+  <path d="M42 60 h7 v14.5 l-7 -2.3z" fill="#d8b25a" opacity=".85"/>
+ </svg>
+ <div>
+  <h1>Умра по шагам</h1>
+  <p id="prog">Шаг 1 из 13</p>
+  <div class="tools">
+   <button class="chip" id="azm" aria-label="Уменьшить арабский шрифт">А−</button>
+   <button class="chip" id="azp" aria-label="Увеличить арабский шрифт">А+</button>
+  </div>
+ </div>
+</header>
+<div class="wrap">
+ <nav class="list" id="list" aria-label="Обряды по порядку"><ol id="ol"></ol>
+  <button class="chip reset" id="reset">Начать заново</button>
+ </nav>
+ <main class="view hide" id="view"></main>
+</div>
+<script>
+{
+const S=[
+{t:"Подготовка к ихраму",s:"До миката: чистота и одежда",
+lead:"Делается до того, как вы пересечёте микат — границу, где входят в ихрам. В самолёте это объявляют заранее, поэтому готовьтесь ещё дома или в аэропорту.",
+do:["Подстричь ногти, усы, удалить волосы под мышками и на лобке.","Сделать полное омовение (гусль) — сунна. Если нет возможности — хотя бы обычное омовение.","Мужчины: благовоние можно нанести на тело и бороду, но не на одежду ихрама.","Мужчины надевают две белые несшитые ткани: изар — вокруг пояса, рида — на плечи. Обувь — открывающая щиколотку и верх стопы.","Женщины надевают обычную скромную закрытую одежду любого цвета. Лицо и кисти рук открыты: никаб и перчатки в ихраме не надевают.","Если время не запретное — можно совершить два ракаата (например, сунну омовения) или войти в ихрам после обязательного намаза."],
+note:"Сам ихрам — это намерение, а не одежда. Одежда — лишь его признак."},
+{t:"Намерение и вход в ихрам",s:"На микате",
+lead:"На микате (или в самолёте, когда объявят микат) сделайте намерение сердцем и произнесите вслух слова входа в ихрам.",
+say:[{h:"Намерение на умру",c:"1 раз",ar:"لَبَّيْكَ اللَّهُمَّ عُمْرَةً",tr:"Ляббайкя, Аллахумма, 'умратан",mn:"Вот я перед Тобой, о Аллах, для совершения умры."},
+{h:"Условие (если боитесь не успеть из‑за болезни или помехи)",c:"по желанию",ar:"اللَّهُمَّ مَحِلِّي حَيْثُ حَبَسْتَنِي",tr:"Аллахумма, махилли хайсу хабастани",mn:"О Аллах, я выйду из ихрама там, где Ты меня задержишь."}],
+note:"С этого момента вы в ихраме и действуют запреты (следующий шаг)."},
+{t:"Тальбия",s:"Повторять до начала тавафа",
+lead:"Сразу после намерения начинайте произносить тальбию и повторяйте её часто: в дороге, при подъёме и спуске, при встрече людей. Мужчины — вслух, женщины — негромко.",
+say:[{h:"Тальбия",c:"много раз",ar:"لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ",tr:"Ляббайкя, Аллахумма, ляббайк. Ляббайкя, ля шарикя лякя, ляббайк. Инна-ль-хамда ва-н-ни'мата лякя ва-ль-мульк, ля шарикя лякь",mn:"Вот я перед Тобой, о Аллах, вот я! Вот я перед Тобой, нет у Тебя сотоварища, вот я! Поистине, хвала, милость и власть принадлежат Тебе, нет у Тебя сотоварища."}],
+note:"Тальбию прекращают, когда начинают таваф."},
+{t:"Запреты ихрама",s:"Что нельзя до конца умры",
+lead:"Пока вы в ихраме — до бритья или стрижки в конце умры — нельзя:",
+do:["Брить или срезать волосы, стричь ногти.","Пользоваться благовониями (духи, ароматное мыло, крем с запахом).","Мужчинам — надевать сшитую по телу одежду (рубашку, брюки, бельё, носки) и покрывать голову.","Женщинам — надевать никаб (закрывающий лицо) и перчатки.","Охотиться на сухопутную дичь.","Заключать брак и сватать.","Близость с супругом и всё, что к ней ведёт."],
+note:"Если что‑то сделано по забывчивости или незнанию — снимите/прекратите сразу. О возмещении при намеренном нарушении спросите своего имама или руководителя группы."},
+{t:"Вход в Мечеть аль‑Харам",s:"Правой ногой, с дуа",
+lead:"Войдите в мечеть правой ногой и произнесите дуа входа. Можно идти сразу к Каабе для тавафа — таваф заменяет приветственный намаз мечети.",
+say:[{h:"Дуа при входе в мечеть",c:"1 раз",ar:"بِسْمِ اللَّهِ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ، اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",tr:"Бисмилляхи, ва-с-саляту ва-с-саляму 'аля расули-Ллях. Аллахумма-фтах ли абуаба рахматик",mn:"С именем Аллаха, благословение и мир посланнику Аллаха. О Аллах, открой мне врата Твоей милости."},
+{h:"Можно добавить",c:"1 раз",ar:"أَعُوذُ بِاللَّهِ الْعَظِيمِ، وَبِوَجْهِهِ الْكَرِيمِ، وَسُلْطَانِهِ الْقَدِيمِ، مِنَ الشَّيْطَانِ الرَّجِيمِ",tr:"А'узу би-Лляхи-ль-'Азым, ва би-ваджхихи-ль-карим, ва сультанихи-ль-кадим, мина-ш-шайтани-р-раджим",mn:"Прибегаю к Аллаху Великому, к Его благородному Лику и Его извечной власти от проклятого шайтана."}],
+note:"Увидев Каабу, можно поднять руки и просить Аллаха о чём угодно своими словами."},
+{t:"Таваф: начало",s:"Чёрный камень, идтиба",
+lead:"Для тавафа нужно омовение. Таваф начинают от угла с Чёрным камнем (на нём зелёная лампа на стене мечети), Кааба — слева от вас.",
+do:["Мужчины: сделайте идтиба — пропустите риду под правой подмышкой, открыв правое плечо. Так — все 7 кругов тавафа.","Встаньте напротив Чёрного камня. Если можно — коснитесь и поцелуйте его. Если толпа — просто укажите на него правой рукой (руку не целуют) и не толкайтесь.","Произнесите такбир и начните первый круг."],
+say:[{h:"У Чёрного камня в начале тавафа",c:"1 раз",ar:"بِسْمِ اللَّهِ، وَاللَّهُ أَكْبَرُ",tr:"Бисмилляхи, ва-Ллаху акбар",mn:"С именем Аллаха, Аллах велик."}]},
+{t:"Таваф: 7 кругов",s:"Счётчик кругов",counter:{n:7,key:"t",unit:"круг",word:"Кругов"},
+lead:"Обойдите Каабу 7 раз против часовой стрелки. Каждый круг — от Чёрного камня до Чёрного камня. Для тавафа нет обязательных дуа на каждый круг: читайте Коран, поминайте Аллаха и просите о чём хотите на любом языке.",
+do:["Мужчины: в первых трёх кругах — рамль (быстрый шаг мелкими шагами), если это не мешает людям. В остальных четырёх — обычный шаг.","У Йеменского угла (угол перед Чёрным камнем) — коснитесь его правой рукой, если можно. Если нельзя — не указывайте на него и не делайте такбир, просто идите дальше.","Каждый раз, проходя Чёрный камень, укажите на него правой рукой и скажите «Аллаху акбар».","Нажимайте кнопку счётчика у Чёрного камня после каждого круга."],
+say:[{h:"Между Йеменским углом и Чёрным камнем",c:"каждый круг",ar:"رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",tr:"Раббана, атина фи-д-дунья хасанатан, ва фи-ль-ахырати хасанатан, ва кына 'азаба-н-нар",mn:"Господь наш, даруй нам благо в этом мире и благо в Последней жизни и защити нас от мучений Огня. (Коран, 2:201)"},
+{h:"У Чёрного камня",c:"каждый круг",ar:"اللَّهُ أَكْبَرُ",tr:"Аллаху акбар",mn:"Аллах велик."}],
+note:"Если сомневаетесь в числе кругов — берите меньшее и досчитайте. После 7‑го круга мужчины снова закрывают правое плечо."},
+{t:"Два ракаата у Макама Ибрахима",s:"После тавафа",
+lead:"Подойдите к Макаму Ибрахима (позолоченная стеклянная беседка у Каабы), читая аят. Совершите два ракаата за ним. Если тесно — в любом месте мечети.",
+say:[{h:"Подходя к Макаму",c:"1 раз",ar:"وَاتَّخِذُوا مِنْ مَقَامِ إِبْرَاهِيمَ مُصَلًّى",tr:"Ваттахизу мим-Макоми Ибрахима мусалля",mn:"Сделайте место Ибрахима местом молитвы. (Коран, 2:125)"},
+{h:"В каждом ракаате — аль‑Фатиха",c:"1‑й и 2‑й ракаат",ar:"بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",tr:"Бисмилляхи-р-Рахмани-р-Рахим. Аль-хамду лилляхи Рабби-ль-'алямин. Ар-Рахмани-р-Рахим. Малики яуми-д-дин. Иййакя на'буду ва иййакя наста'ин. Ихдина-с-сырата-ль-мустакым. Сырата-ллязина ан'амта 'алейхим, гайри-ль-магдуби 'алейхим ва ля-д-доллин",mn:"С именем Аллаха, Милостивого, Милосердного. Хвала Аллаху, Господу миров, Милостивому, Милосердному, Владыке Дня воздаяния. Тебе одному мы поклоняемся и Тебя одного просим о помощи. Веди нас прямым путём — путём тех, кого Ты облагодетельствовал, не тех, на кого пал гнев, и не заблудших."},
+{h:"1‑й ракаат после Фатихи — сура аль‑Кафирун",c:"1‑й ракаат",ar:"قُلْ يَا أَيُّهَا الْكَافِرُونَ ۝ لَا أَعْبُدُ مَا تَعْبُدُونَ ۝ وَلَا أَنْتُمْ عَابِدُونَ مَا أَعْبُدُ ۝ وَلَا أَنَا عَابِدٌ مَا عَبَدْتُمْ ۝ وَلَا أَنْتُمْ عَابِدُونَ مَا أَعْبُدُ ۝ لَكُمْ دِينُكُمْ وَلِيَ دِينِ",tr:"Куль я айюха-ль-кяфирун. Ля а'буду ма та'будун. Ва ля антум 'абидуна ма а'буд. Ва ля ана 'абидум ма 'абадтум. Ва ля антум 'абидуна ма а'буд. Лякум динукум ва лия дин",mn:"Скажи: «О неверующие! Я не поклоняюсь тому, чему поклоняетесь вы, и вы не поклоняетесь Тому, Кому поклоняюсь я. Я не поклоняюсь тому, чему поклонялись вы, и вы не поклоняетесь Тому, Кому поклоняюсь я. У вас — ваша религия, у меня — моя»."},
+{h:"2‑й ракаат после Фатихи — сура аль‑Ихлас",c:"2‑й ракаат",ar:"قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",tr:"Куль хуа-Ллаху ахад. Аллаху-с-Самад. Лям ялид ва лям юляд. Ва лям якуль-ляху куфуван ахад",mn:"Скажи: «Он — Аллах Единый, Аллах Самодостаточный. Он не родил и не был рождён, и нет никого, равного Ему»."}],
+note:"Можно читать и другие суры — эти две являются сунной."},
+{t:"Вода Замзам",s:"Пить и просить",
+lead:"После намаза попейте воды Замзам (кулеры по всей мечети) и полейте немного на голову. Пейте с намерением и просите Аллаха о чём хотите.",
+say:[{h:"Дуа при питье Замзама (передаётся от Ибн Аббаса)",c:"по желанию",ar:"اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا وَاسِعًا، وَشِفَاءً مِنْ كُلِّ دَاءٍ",tr:"Аллахумма, инни ас'алюкя 'ильман нафи'ан, ва ризкан васи'ан, ва шифа'ан мин кулли да'",mn:"О Аллах, прошу Тебя о полезном знании, обильном уделе и исцелении от любой болезни."}],
+note:"Сунна: перед саем вернуться к Чёрному камню и коснуться его или указать на него, если это легко. Затем идите к холму Сафа."},
+{t:"Сай: холм Сафа",s:"Начало сая",
+lead:"Сай — 7 отрезков между холмами Сафа и Марва. Омовение для сая желательно, но не обязательно. Приближаясь к Сафа, прочитайте аят.",
+say:[{h:"Подходя к Сафа",c:"1 раз, только в начале",ar:"إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَائِرِ اللَّهِ",tr:"Инна-с-Сафа ва-ль-Марвата мин ша'аири-Ллях",mn:"Воистину, ас‑Сафа и аль‑Марва — из обрядовых знаков Аллаха. (Коран, 2:158)"},
+{h:"Затем",c:"1 раз",ar:"أَبْدَأُ بِمَا بَدَأَ اللَّهُ بِهِ",tr:"Абда'у бима бада'а-Ллаху бих",mn:"Начинаю с того, с чего начал Аллах."},
+{h:"На Сафа, лицом к Каабе, подняв руки",c:"такбир 3 раза",ar:"اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ",tr:"Аллаху акбар, Аллаху акбар, Аллаху акбар",mn:"Аллах велик (трижды)."},
+{h:"Затем зикр — 3 раза, между ними дуа своими словами",c:"3 раза",ar:"لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ",tr:"Ля иляха илля-Ллаху вахдаху ля шарикя лях, ляху-ль-мульку ва ляху-ль-хамду, ва хуа 'аля кулли шай'ин кадир. Ля иляха илля-Ллаху вахдах, анджаза ва'дах, ва насара 'абдах, ва хазама-ль-ахзаба вахдах",mn:"Нет божества, кроме одного Аллаха, у Него нет сотоварища. Ему принадлежит власть и хвала, и Он всё может. Нет божества, кроме одного Аллаха. Он исполнил Своё обещание, помог Своему рабу и один разбил союзные войска."}]},
+{t:"Сай: 7 отрезков",s:"Счётчик отрезков",counter:{n:7,key:"s",unit:"отрезок",word:"Отрезков"},
+lead:"От Сафа к Марве — 1‑й отрезок, обратно к Сафа — 2‑й, и так далее. 7‑й отрезок заканчивается на Марве.",
+do:["Идите обычным шагом. Между двумя зелёными светильниками мужчины бегут лёгким бегом, женщины идут обычно.","В пути поминайте Аллаха, читайте Коран и просите своими словами.","На Марве делайте то же, что на Сафа: лицом к Каабе, такбир и зикр 3 раза с дуа (аят «Инна‑с‑Сафа…» на Марве не читают).","Нажимайте счётчик, дойдя до каждого холма."],
+say:[{h:"Между зелёными светильниками (передаётся от сподвижников)",c:"по желанию",ar:"رَبِّ اغْفِرْ وَارْحَمْ، إِنَّكَ أَنْتَ الْأَعَزُّ الْأَكْرَمُ",tr:"Рабби-гфир ва-рхам, иннакя анта-ль-А'аззу-ль-Акрам",mn:"Господи, прости и помилуй, ведь Ты — Самый Могущественный и Самый Щедрый."}],
+note:"Если устали — сай можно делать на коляске или с отдыхом. Если сомневаетесь в числе отрезков — берите меньшее."},
+{t:"Бритьё или стрижка",s:"Выход из ихрама",
+lead:"После сая выйдите из ихрама, укоротив волосы. Это завершает умру.",
+do:["Мужчины: побрить голову полностью (лучше) или равномерно укоротить волосы по всей голове.","Женщины: собрать волосы и отрезать с концов длину около фаланги пальца (1–2 см).","После этого все запреты ихрама снимаются: можно переодеться, пользоваться благовониями."],
+note:"Мужчинам, которые скоро совершат хадж, лучше стричь, а не брить — чтобы осталось что побрить в хадже."},
+{t:"Умра завершена",s:"Выход из мечети",
+lead:"Ваша умра совершена. Да примет Аллах! Выходя из мечети, выйдите левой ногой и произнесите дуа.",
+say:[{h:"Дуа при выходе из мечети",c:"1 раз",ar:"بِسْمِ اللَّهِ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ",tr:"Бисмилляхи, ва-с-саляту ва-с-саляму 'аля расули-Ллях. Аллахумма, инни ас'алюкя мин фадлик",mn:"С именем Аллаха, благословение и мир посланнику Аллаха. О Аллах, прошу Тебя о Твоей щедрости."}],
+note:"Женщинам: если начались месячные — ихрам сохраняется, таваф откладывают до очищения (сай и всё остальное — по порядку после тавафа). В спорных вопросах следуйте своему мазхабу и уточняйте у руководителя группы."}
+];
+const N=S.length,$=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem("umra_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("umra_"+k,JSON.stringify(v))}catch(e){}}};
+let done=store.get("done",[]),cnt=store.get("cnt",{t:0,s:0}),az=store.get("az",1),cur=0;
+const wide=()=>matchMedia("(min-width:760px)").matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function applyAz(){document.documentElement.style.setProperty("--az",az)}
+function list(){
+ $("ol").innerHTML=S.map((x,i)=>`<li><button class="item${done.includes(i)?" done":""}${i===cur?" cur":""}" data-i="${i}"><span class="n">${done.includes(i)?"✓":i+1}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></button></li>`).join("");
+ const d=done.length;$("prog").textContent=`Выполнено ${d} из ${N} · сейчас шаг ${cur+1}`;
+ $("ring").setAttribute("stroke-dashoffset",276.5*(1-d/N));
+}
+function ringSvg(v,n){const r=80,L=2*Math.PI*r;let dots="";for(let k=0;k<n;k++){const a=-Math.PI/2+k*2*Math.PI/n,x=100+r*Math.cos(a),y=100+r*Math.sin(a);dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${k<v?"var(--gold)":"var(--line)"}"/>`}
+ return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--gold)" stroke-width="3" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-v/n)}" transform="rotate(-90 100 100)"/>${dots}<rect x="78" y="72" width="44" height="52" rx="3" fill="var(--kaaba)"/><rect x="78" y="82" width="44" height="6" fill="#d8b25a"/><text x="100" y="160" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">${v} / ${n}</text></svg>`}
+function counterHtml(c){const v=cnt[c.key]||0,fin=v>=c.n;
+ return `<div class="counter" aria-live="polite">${ringSvg(v,c.n)}<div class="msg">${fin?(c.key==="t"?"Таваф завершён — идите к Макаму Ибрахима":"Сай завершён на Марве — переходите к стрижке"):`${c.word}: ${v}. Сейчас ${v+1}‑й ${c.unit}`}</div>
+ <button class="big" data-c="${c.key}" data-n="${c.n}" ${fin?"disabled style=\"opacity:.5\"":""}>+1 ${c.unit}</button>
+ <div class="row"><button class="chip" data-cm="${c.key}">−1</button><button class="chip" data-c0="${c.key}">Сбросить</button></div></div>`}
+function view(){
+ const x=S[cur],isd=done.includes(cur);
+ $("view").innerHTML=`<button class="back" id="back">‹ Все шаги</button>
+ <div class="kicker">Шаг ${cur+1} из ${N}</div><h2>${esc(x.t)}</h2><p class="lead">${esc(x.lead)}</p>
+ ${x.counter?counterHtml(x.counter):""}
+ ${x.do?`<div class="box"><h3>Что делать</h3><ul>${x.do.map(d=>`<li>${esc(d)}</li>`).join("")}</ul></div>`:""}
+ ${(x.say||[]).map(s=>`<section class="say"><div class="hd"><span>${esc(s.h)}</span><span>${esc(s.c)}</span></div><p class="ar" lang="ar">${esc(s.ar)}</p><p class="tr">${esc(s.tr)}</p><p class="mn">${esc(s.mn)}</p></section>`).join("")}
+ ${x.note?`<div class="note">${esc(x.note)}</div>`:""}
+ <div class="bar"><button id="prev" ${cur===0?"disabled style=\"opacity:.4\"":""}>‹ Назад</button><button class="done${isd?" is":""}" id="mark">${isd?"✓ Выполнено":"Выполнено"}</button><button id="next" ${cur===N-1?"disabled style=\"opacity:.4\"":""}>Далее ›</button></div>`;
+}
+function show(i,open){cur=Math.max(0,Math.min(N-1,i));store.set("cur",cur);list();view();
+ if(open){$("list").classList.add("hide");$("view").classList.remove("hide");if(location.hash!=="#step-"+(cur+1))history.replaceState(null,"","#step-"+(cur+1))}
+ window.scrollTo(0,wide()?0:$("view").offsetTop-8)}
+function home(){$("list").classList.remove("hide");$("view").classList.add("hide");history.replaceState(null,"",location.pathname+location.search);list();window.scrollTo(0,0)}
+$("ol").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b)show(+b.dataset.i,true)});
+$("view").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.id==="back")return home();
+ if(t.id==="prev")return show(cur-1,true);
+ if(t.id==="next")return show(cur+1,true);
+ if(t.id==="mark"){if(done.includes(cur))done=done.filter(v=>v!==cur);else{done.push(cur);store.set("done",done);return show(Math.min(cur+1,N-1),true)}store.set("done",done);list();view();return}
+ if(t.dataset.c){const k=t.dataset.c;cnt[k]=Math.min(+t.dataset.n,(cnt[k]||0)+1);try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}
+  if(cnt[k]>=+t.dataset.n&&!done.includes(cur))done.push(cur);store.set("cnt",cnt);store.set("done",done);list();view();return}
+ if(t.dataset.cm){const k=t.dataset.cm;cnt[k]=Math.max(0,(cnt[k]||0)-1);store.set("cnt",cnt);view();return}
+ if(t.dataset.c0){cnt[t.dataset.c0]=0;store.set("cnt",cnt);view()}});
+$("azp").onclick=()=>{az=Math.min(1.8,+(az+.15).toFixed(2));store.set("az",az);applyAz()};
+$("azm").onclick=()=>{az=Math.max(.8,+(az-.15).toFixed(2));store.set("az",az);applyAz()};
+const rs=$("reset");rs.onclick=()=>{if(rs.dataset.sure){done=[];cnt={t:0,s:0};store.set("done",done);store.set("cnt",cnt);rs.textContent="Начать заново";delete rs.dataset.sure;show(0,false);home()}else{rs.dataset.sure=1;rs.textContent="Нажмите ещё раз для сброса";setTimeout(()=>{delete rs.dataset.sure;rs.textContent="Начать заново"},3000)}};
+document.addEventListener("keydown",e=>{if($("view").classList.contains("hide")&&!wide())return;if(e.key==="ArrowRight")show(cur+1,true);if(e.key==="ArrowLeft")show(cur-1,true)});
+function fromHash(){const m=location.hash.match(/^#step-(\d+)$/);if(m)show(+m[1]-1,true);else if(wide())show(cur,true);else home()}
+window.addEventListener("hashchange",fromHash);
+cur=store.get("cur",0);applyAz();fromHash();
+try{if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>

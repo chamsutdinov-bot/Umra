@@ -99,10 +99,7 @@ background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10p
  <div>
   <h1>Умра по шагам</h1>
   <p id="prog">Шаг 1 из 12</p>
-  <div class="tools">
-   <button class="chip" id="azm" aria-label="Уменьшить арабский шрифт">А−</button>
-   <button class="chip" id="azp" aria-label="Увеличить арабский шрифт">А+</button>
-  </div>
+
  </div>
 </header>
 <div class="wrap">
@@ -170,7 +167,7 @@ say:[{h:"Дуа при выходе из мечети",c:"1 раз",ar:"اللَ
 note:"Женщинам: если начались месячные — ихрам сохраняется, всё делают кроме тавафа, а таваф (и сай после него) — после очищения (аль‑Бухари, Муслим)."}
 ];const N=S.length,$=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem("umra_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("umra_"+k,JSON.stringify(v))}catch(e){}}};
-let done=store.get("done",[]).filter(i=>i<S.length),cnt=store.get("cnt",{t:0,s:0}),az=store.get("az",1),cur=0;
+let done=store.get("done",[]).filter(i=>i<S.length),cnt=store.get("cnt",{t:0,s:0}),az=1,cur=0;
 const wide=()=>matchMedia("(min-width:760px)").matches;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function applyAz(){document.documentElement.style.setProperty("--az",az)}
@@ -209,8 +206,6 @@ $("view").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)
   if(cnt[k]>=+t.dataset.n&&!done.includes(cur))done.push(cur);store.set("cnt",cnt);store.set("done",done);list();view();return}
  if(t.dataset.cm){const k=t.dataset.cm;cnt[k]=Math.max(0,(cnt[k]||0)-1);store.set("cnt",cnt);view();return}
  if(t.dataset.c0){cnt[t.dataset.c0]=0;store.set("cnt",cnt);view()}});
-$("azp").onclick=()=>{az=Math.min(1.8,+(az+.15).toFixed(2));store.set("az",az);applyAz()};
-$("azm").onclick=()=>{az=Math.max(.8,+(az-.15).toFixed(2));store.set("az",az);applyAz()};
 const rs=$("reset");rs.onclick=()=>{if(rs.dataset.sure){done=[];cnt={t:0,s:0};store.set("done",done);store.set("cnt",cnt);rs.textContent="Начать заново";delete rs.dataset.sure;show(0,false);home()}else{rs.dataset.sure=1;rs.textContent="Нажмите ещё раз для сброса";setTimeout(()=>{delete rs.dataset.sure;rs.textContent="Начать заново"},3000)}};
 document.addEventListener("keydown",e=>{if($("view").classList.contains("hide")&&!wide())return;if(e.key==="ArrowRight")show(cur+1,true);if(e.key==="ArrowLeft")show(cur-1,true)});
 function fromHash(){const m=location.hash.match(/^#step-(\d+)$/);if(m)show(+m[1]-1,true);else if(wide())show(cur,true);else home()}
@@ -218,7 +213,7 @@ window.addEventListener("hashchange",fromHash);
 cur=store.get("cur",0);applyAz();fromHash();
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 let lastT=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lastT<350)e.preventDefault();lastT=n},{passive:false});
-const VER="13";
+const VER="14";
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host)){
  let reg=null;navigator.serviceWorker.register("sw.js").then(r=>reg=r).catch(()=>{});
  const check=()=>{if(!navigator.onLine)return;try{reg&&reg.update()}catch(e){}

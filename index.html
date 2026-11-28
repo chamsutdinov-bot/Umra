@@ -30,8 +30,9 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .top{display:flex;align-items:center;gap:12px;padding:10px calc(max(4vw,14px) + env(safe-area-inset-right)) 10px calc(max(4vw,14px) + env(safe-area-inset-left));border-bottom:1px solid var(--line)}
 .top svg{width:52px;height:52px;flex:none}
-.top h1{font-size:22px;line-height:1.1;margin:0 0 2px}
-.top>div{flex:1}.top p{margin:0;color:var(--mute);font-size:13px}
+.top h1{font-size:clamp(18px,5.4vw,22px);line-height:1.1;margin:0 0 2px;white-space:nowrap}
+.top>div{flex:1}.share{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--gold);background:var(--goldbg);color:var(--gold);font-weight:600;font-size:14px}.share svg{width:18px;height:18px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--kaaba);color:#f2efe8;padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;max-width:90vw;text-align:center}#toast[hidden]{display:none}.top p{margin:0;color:var(--mute);font-size:13px}
 .tools{display:flex;gap:6px;flex:none}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:36px;padding:4px 12px;font-size:14px}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:0 auto}
@@ -99,9 +100,10 @@ background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10p
  <div>
   <h1>Умра по шагам</h1>
   <p id="prog">Шаг 1 из 12</p>
-
  </div>
+ <button class="share" id="share" aria-label="Поделиться приложением"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Поделиться</span></button>
 </header>
+<div id="toast" hidden></div>
 <div class="wrap">
  <nav class="list" id="list" aria-label="Обряды по порядку"><ol id="ol"></ol>
   <button class="chip reset" id="reset">Начать заново</button>
@@ -211,9 +213,14 @@ document.addEventListener("keydown",e=>{if($("view").classList.contains("hide")&
 function fromHash(){const m=location.hash.match(/^#step-(\d+)$/);if(m)show(+m[1]-1,true);else if(wide())show(cur,true);else home()}
 window.addEventListener("hashchange",fromHash);
 cur=store.get("cur",0);applyAz();fromHash();
+const URL_APP="https://chamsutdinov-bot.github.io/Umra/";
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+$("share").onclick=async()=>{const data={title:"Умра по шагам",text:"Умра по шагам — все обряды по порядку, на арабском с транскрипцией и переводом. Работает без интернета.",url:URL_APP};
+ try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(URL_APP);toast("Ссылка скопирована — вставьте её в сообщение")}catch(e){toast(URL_APP)}};
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 let lastT=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lastT<350)e.preventDefault();lastT=n},{passive:false});
-const VER="14";
+const VER="15";
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host)){
  let reg=null;navigator.serviceWorker.register("sw.js").then(r=>reg=r).catch(()=>{});
  const check=()=>{if(!navigator.onLine)return;try{reg&&reg.update()}catch(e){}

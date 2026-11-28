@@ -189,7 +189,7 @@ function view(){
  $("view").innerHTML=`<button class="back" id="back">‹ Все шаги</button>
  <div class="kicker">Шаг ${cur+1} из ${N}</div><h2>${esc(x.t)}</h2><p class="lead">${esc(x.lead)}</p>
  ${x.counter?counterHtml(x.counter):""}
- ${x.do?`<div class="box"><h3>Что делать</h3><ul>${x.do.map(d=>`<li>${esc(d)}</li>`).join("")}</ul></div>`:""}
+ ${x.do?`<div class="box"><ul>${x.do.map(d=>`<li>${esc(d)}</li>`).join("")}</ul></div>`:""}
  ${(x.say||[]).map(s=>`<section class="say"><div class="hd"><span>${esc(s.h)}</span><span>${esc(s.c)}</span></div><p class="ar" lang="ar">${esc(s.ar)}</p><p class="tr">${esc(s.tr)}</p><p class="mn">${esc(s.mn)}</p>${s.src?`<p class="src">Источник: ${esc(s.src)}</p>`:""}</section>`).join("")}
  ${x.note?`<div class="note">${esc(x.note)}</div>`:""}
  <div class="bar"><button id="prev" ${cur===0?"disabled style=\"opacity:.4\"":""}>‹ Назад</button><button class="done${isd?" is":""}" id="mark">${isd?"✓ Выполнено":"Выполнено"}</button><button id="next" ${cur===N-1?"disabled style=\"opacity:.4\"":""}>Далее ›</button></div>`;
@@ -220,7 +220,7 @@ $("share").onclick=async()=>{const data={title:"Умра по шагам",text:"
  try{await navigator.clipboard.writeText(URL_APP);toast("Ссылка скопирована — вставьте её в сообщение")}catch(e){toast(URL_APP)}};
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 let lastT=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lastT<350)e.preventDefault();lastT=n},{passive:false});
-const VER="18";
+const VER="19";
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host)){
  let reg=null;navigator.serviceWorker.register("sw.js").then(r=>reg=r).catch(()=>{});
  const check=()=>{if(!navigator.onLine)return;try{reg&&reg.update()}catch(e){}

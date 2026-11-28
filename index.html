@@ -204,7 +204,7 @@ $("view").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)
  if(t.id==="back")return home();
  if(t.id==="prev")return show(cur-1,true);
  if(t.id==="next")return show(cur+1,true);
- if(t.id==="mark"){if(done.includes(cur))done=done.filter(v=>v!==cur);else{done.push(cur);store.set("done",done);return show(Math.min(cur+1,N-1),true)}store.set("done",done);list();view();return}
+ if(t.id==="mark"){if(done.includes(cur))done=done.filter(v=>v!==cur);else{done.push(cur);store.set("done",done);if(cur===N-1)return home();return show(cur+1,true)}store.set("done",done);list();view();return}
  if(t.dataset.c){const k=t.dataset.c;cnt[k]=Math.min(+t.dataset.n,(cnt[k]||0)+1);try{navigator.vibrate&&navigator.vibrate(30)}catch(_){}
   if(cnt[k]>=+t.dataset.n&&!done.includes(cur))done.push(cur);store.set("cnt",cnt);store.set("done",done);list();view();return}
  if(t.dataset.cm){const k=t.dataset.cm;cnt[k]=Math.max(0,(cnt[k]||0)-1);store.set("cnt",cnt);view();return}
@@ -218,7 +218,7 @@ window.addEventListener("hashchange",fromHash);
 cur=store.get("cur",0);applyAz();fromHash();
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 let lastT=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lastT<350)e.preventDefault();lastT=n},{passive:false});
-const VER="10";
+const VER="11";
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host)){
  let reg=null;navigator.serviceWorker.register("sw.js").then(r=>reg=r).catch(()=>{});
  const check=()=>{if(!navigator.onLine)return;try{reg&&reg.update()}catch(e){}
